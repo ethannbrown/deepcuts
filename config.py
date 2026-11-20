@@ -34,3 +34,19 @@ LOG_F = RAW / 'logF.csv'
 # Ingestion constants
 MAX_RETRIES = 3
 LISTENER_FLOOR = 100
+
+# Analysis
+RESULTS = DATA / 'results'
+AUDIO = [
+    'acousticness',
+    'danceability',
+    'energy',
+    'instrumentalness',
+    'liveness',
+    'loudness',
+    'mode',
+    'speechiness',
+    'tempo',
+    'valence',
+]
+MIN_TRACKS = 2

@@ -1,9 +1,9 @@
 [project]
 name = "soundstages"
 authors = [{ name = "Ethan Brown" }]
-description = "Audio feature evaluation across the popularity distribution via regression."
+description = "Can audio features predict which of an artist's songs will become hits?"
 license = "MIT"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
     "pandas >= 2.2",
     "numpy >= 1.26",
@@ -25,8 +25,6 @@ package = false
 [tool.ruff]
 target-version = "py311"
 line-length = 120
-# Exploratory notebook with saved outputs
-extend-exclude = ['./analysis']
 # Folders with local modules (pytest also imports from tests/), so they sort as first-party
 src = [".", "src/prepare", "src/collect", "tests"]
 

@@ -34,10 +34,3 @@ LOG_F = RAW / 'logF.csv'
 # Ingestion constants
 MAX_RETRIES = 3
 LISTENER_FLOOR = 100
-
-# Modeling
-MODEL_TABLE = INPUTS / 'model_table.parquet'
-PREDICTIONS = DATA / 'predictions'
-RESULTS = DATA / 'results'
-FIGURES = BASE / 'docs' / 'figures'
-N_FOLDS = 5

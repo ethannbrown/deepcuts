@@ -1,12 +1,10 @@
 import random
-import sys
 import time
 
 import pandas as pd
 import requests
 from bs4 import BeautifulSoup
 
-sys.path.append('.')  # Run from project root
 from config import LISTENERS, LOG_L, MAX_RETRIES, NOMINEES
 
 # Resumability

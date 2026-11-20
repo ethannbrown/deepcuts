@@ -4,8 +4,8 @@ import time
 import pytest
 import requests
 
-import api as recco
 from fake_api import Resp
+from src.collect import api as recco
 
 URL = 'https://api.reccobeats.com/v1/example'
 BODY = {'content': []}

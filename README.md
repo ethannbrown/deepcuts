@@ -63,15 +63,15 @@ With the remaining files in data/inputs/, from the project root:
 
 ```
 uv sync
-uv run python src/prepare/merge.py
-uv run python src/prepare/build.py
+uv run python -m src.prepare.merge
+uv run python -m src.prepare.build
 ```
 
 Saving and checking outputs against a reference copy:
 
 ```
-uv run python reference.py save
-uv run python reference.py check
+uv run python -m reference save
+uv run python -m reference check
 ```
 
 For tests: `uv sync --extra collection`, then `uv run pytest`. For linting: `uv run ruff check .`

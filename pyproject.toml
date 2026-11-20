@@ -25,8 +25,8 @@ package = false
 [tool.ruff]
 target-version = "py311"
 line-length = 120
-# Folders with local modules (pytest also imports from tests/), so they sort as first-party
-src = [".", "src/prepare", "src/collect", "tests"]
+# Project root and tests/ hold local modules, so they sort as first-party
+src = [".", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "UP", "B", "I"]
@@ -42,4 +42,4 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ['tests']
-pythonpath = ['.', 'src/prepare', 'src/collect']
+pythonpath = ['.']

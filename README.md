@@ -19,7 +19,7 @@ WIP
 ## Data
 
 20,680 artists were collected from *Every Noise at Once* based on a list of 205 affiliated subgenres. 19,610 artists met a threshold of >= 100 monthly listeners.
-19,206 artists remained after cleaning. Their entire discographies were collected via *ReccoBeats API*. Final dataset of 2,635,971 tracks and audio features.
+19,206 artists remained after cleaning. Their entire discographies were collected via *ReccoBeats API* for a final dataset of 2,635,971 tracks and audio features.
 Popularity is based on Spotify's 0–100 score, collected once in November 2026. The table below summarizes the collection process, broken down by genre:
 
 | **Genre** | **\# of artists** | **Median catalog size** | **\# of tracks** |
@@ -79,3 +79,4 @@ For tests: `uv sync --extra collection`, then `uv run pytest`. For linting: `uv 
 ## Next steps
 
 - **Within-album analysis:** songs from the same album share a release year and a promotion cycle. With tweaks to the collection process (artist-centric to album-centric), this version of the project could remove those two confounders.
+- **Genre-specific analysis:** song pairs stay within an artist, but the model learns a separate rule for each genre. Signals of popularity may differ between genres; this version of the project would test that.

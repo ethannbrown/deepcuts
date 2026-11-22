@@ -50,3 +50,4 @@ AUDIO = [
     'valence',
 ]
 MIN_TRACKS = 2
+LIVE_THRESHOLD = 0.8

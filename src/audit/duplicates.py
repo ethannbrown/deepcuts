@@ -1,11 +1,9 @@
 import pandas as pd
 
 from config import AUDIO, DATASET, RESULTS
+from src.analysis.flags import VERSIONS
 from src.analysis.sample import solo_sample
-from src.prepare.text import GENERIC, base, in_label
-
-# Versions kept on purpose as different audio
-VERSIONS = in_label(r'\blive\b|remix|acoustic|\bdemo\b|re-?record|taylor.s\s+version')
+from src.prepare.text import GENERIC, base
 
 
 def pair_counts(df: pd.DataFrame, keys: list[str]) -> pd.DataFrame:

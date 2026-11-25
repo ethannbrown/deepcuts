@@ -1,6 +1,6 @@
 import pandas as pd
 
-from src.analysis.sample import solo_sample
+from src.analysis.sample import solos
 from src.audit.duplicates import pair_counts, title_key
 
 
@@ -30,7 +30,7 @@ def test_title_key():
     assert key[4] == 'live forever'  # "live" only counts inside a label
 
 
-def test_solo_sample():
+def test_solos():
     df = pd.DataFrame({'uuid': ['a'] * 5 + ['b'] * 5, 'is_multi': [False] * 5 + [False] * 4 + [True]})
-    out = solo_sample(df, min_tracks=5)
+    out = solos(df, min_tracks=5)
     assert set(out['uuid']) == {'a'}

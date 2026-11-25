@@ -2,7 +2,7 @@ import pandas as pd
 
 from config import AUDIO, DATASET, RESULTS
 from src.analysis.flags import VERSIONS
-from src.analysis.sample import solo_sample
+from src.analysis.sample import solos
 from src.prepare.text import GENERIC, base
 
 
@@ -27,7 +27,7 @@ def title_key(titles: pd.Series) -> pd.Series:
 
 def main() -> None:
     cols = ['uuid', 'trackID', 'title', 'popularity', 'is_multi', *AUDIO]
-    df = solo_sample(pd.read_parquet(DATASET, columns=cols))
+    df = solos(pd.read_parquet(DATASET, columns=cols))
     print(f'Audited {len(df):,} solo tracks from {df["uuid"].nunique():,} artists')
 
     total = pair_counts(df, [])

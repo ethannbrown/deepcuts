@@ -2,12 +2,12 @@ import pandas as pd
 
 from config import DATASET, LIVE_THRESHOLD
 from src.analysis.flags import LIVE_LABEL, filler_flags
-from src.analysis.sample import solo_sample
+from src.analysis.sample import solos
 
 
 def main() -> None:
     cols = ['uuid', 'title', 'is_multi', 'liveness', 'speechiness', 'is_spoken', 'is_short']
-    df = solo_sample(pd.read_parquet(DATASET, columns=cols))
+    df = solos(pd.read_parquet(DATASET, columns=cols))
     print(f'Checked {len(df):,} solo tracks')
 
     # Scale check: Spotify's medians are roughly 0.13 for liveness and 0.05 for speechiness

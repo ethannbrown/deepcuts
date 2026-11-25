@@ -36,3 +36,30 @@ def score_groups(df: pd.DataFrame, feat: str, group: list[str]) -> pd.DataFrame:
         rows.append(scores)
 
     return pd.DataFrame(rows)
+
+
+def summarize(table: pd.DataFrame) -> dict:
+    """Compute a dictionary of metrics for one scored feature table."""
+    artists = len(table)
+    kept = table[table['scored'] > 0]
+    scored = kept['scored'].sum()
+    ties = table['ties'].sum() / (table['ties'].sum() + scored)
+
+    acc = kept['correct'] / kept['scored']
+    macro_acc = acc.mean()
+    micro_acc = kept['correct'].sum() / kept['scored'].sum()
+
+    n, std = len(kept), np.std(acc, ddof=1)
+    moe = 1.96 * std / np.sqrt(n)
+    ci_lower, ci_upper = macro_acc - moe, macro_acc + moe
+
+    return {
+        'artists': artists,
+        'kept': n,
+        'scored': scored,
+        'ties': ties,
+        'average': macro_acc,
+        'pooled': micro_acc,
+        'ci_lower': ci_lower,
+        'ci_upper': ci_upper,
+    }

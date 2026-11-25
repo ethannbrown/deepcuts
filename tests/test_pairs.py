@@ -1,7 +1,8 @@
+import numpy as np
 import pandas as pd
 import pytest
 
-from src.analysis.pairs import score_groups, score_pairs
+from src.analysis.pairs import score_groups, score_pairs, summarize
 
 COUNTS = ['correct', 'scored', 'ties']
 
@@ -38,7 +39,7 @@ def test_partial_pop_tie():
     assert score_pairs([0.28, 0.66, 0.82], [91, 91, 47]) == (0, 2, 0)
 
 
-def test_partial_feature_tie():
+def test_partial_feat_tie():
     assert score_pairs([0.28, 0.28, 0.82], [47, 70, 91]) == (2, 2, 1)
     assert score_pairs([0.28, 0.28, 0.82], [47, 91, 70]) == (1, 2, 1)
     assert score_pairs([0.28, 0.28, 0.82], [91, 70, 47]) == (0, 2, 1)
@@ -80,3 +81,36 @@ def test_score_groups_with_year(sample_df):
     assert table.loc[('Michael Jackson', 1982), COUNTS].tolist() == [1, 1, 0]
     assert table.loc[('Drake', 2013), COUNTS].tolist() == [0, 1, 0]
     assert table.loc[('Drake', 2021), COUNTS].tolist() == [0, 0, 0]
+
+
+# summarize()
+@pytest.fixture
+def summary_df():
+    return pd.DataFrame({'uuid': ['A', 'B', 'C'], 'correct': [3, 1, 0], 'scored': [4, 2, 0], 'ties': [1, 0, 2]})
+
+
+def test_summarize_counts(summary_df):
+    result = summarize(summary_df)
+    assert result['artists'] == 3
+    assert result['kept'] == 2
+    assert result['scored'] == 6
+
+
+def test_summarize_accuracy(summary_df):
+    result = summarize(summary_df)
+    assert result['average'] == pytest.approx(0.625)
+    assert result['pooled'] == pytest.approx(4 / 6)
+    assert result['ties'] == pytest.approx(3 / 9)
+
+
+def test_summarize_ci(summary_df):
+    result = summarize(counts_df)
+    assert result['ci_lower'] == pytest.approx(0.380)
+    assert result['ci_upper'] == pytest.approx(0.870)
+
+
+def test_summarize_one_kept_artist(summary_df):
+    result = summarize(summary_df[summary_df['uuid'] != 'B'])
+    assert result['kept'] == 1
+    assert result['average'] == pytest.approx(0.75)
+    assert np.isnan(result['ci_lower']) and np.isnan(result['ci_upper'])

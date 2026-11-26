@@ -10,7 +10,7 @@ def score_pairs(feats: np.ndarray, pops: np.ndarray) -> tuple[int, int, int]:
     Pairs with equal popularity are skipped; pairs with equal feature values are ties.
     """
     if len(feats) != len(pops):
-        raise ValueError(f'feats and pops differ in length:\n{len(feats)} feats and {len(pops)} pops')
+        raise ValueError(f'Invalid inputs: feats and pops differ in length.\n{len(feats)} feats and {len(pops)} pops')
 
     feats = np.asarray(feats, dtype=float)
     pops = np.asarray(pops, dtype=float)
@@ -39,7 +39,7 @@ def score_groups(df: pd.DataFrame, feat: str, group: list[str]) -> pd.DataFrame:
 
 
 def summarize(table: pd.DataFrame) -> dict:
-    """Compute a dictionary of metrics for one scored feature table."""
+    """Compute a dictionary of metrics for one scored feature."""
     artists = len(table)
     kept = table[table['scored'] > 0]
     scored = kept['scored'].sum()

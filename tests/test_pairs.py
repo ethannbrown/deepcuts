@@ -104,7 +104,7 @@ def test_summarize_accuracy(summary_df):
 
 
 def test_summarize_ci(summary_df):
-    result = summarize(counts_df)
+    result = summarize(summary_df)
     assert result['ci_lower'] == pytest.approx(0.380)
     assert result['ci_upper'] == pytest.approx(0.870)
 

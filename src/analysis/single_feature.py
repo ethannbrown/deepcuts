@@ -5,7 +5,6 @@ from src.analysis.flags import filler_flags
 from src.analysis.pairs import score_groups, summarize
 from src.analysis.sample import solos
 
-# Checked for nulls; title can be missing (filler_flags treats it as empty)
 COLS = ['uuid', 'title', 'year', 'popularity', *AUDIO, 'genre', 'is_multi', 'is_short', 'is_spoken']
 
 

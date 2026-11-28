@@ -28,7 +28,7 @@ def score_pairs(feats: np.ndarray, pops: np.ndarray) -> tuple[int, int, int]:
 
 
 def score_groups(df: pd.DataFrame, feat: str, group: list[str]) -> pd.DataFrame:
-    """Loop over a given group in a dataframe and return a table with values from score_pairs."""
+    """Loop over a group in a dataframe and return a table with values from score_pairs."""
     rows = []
     for key, tracks in df.groupby(group, observed=True):
         correct, scored, ties = score_pairs(tracks[feat], tracks['popularity'])

@@ -70,6 +70,7 @@ def shuffles_df():
             'shuffle': [0, 0, 1, 1],
             'feature': ['loudness', 'tempo', 'loudness', 'tempo'],
             'average': [0.49, 0.60, 0.51, 0.62],
+            'pooled': [0.495, 0.55, 0.505, 0.56],
         }
     )
 
@@ -84,9 +85,11 @@ def test_summarize_null_stats(shuffles_df, observed_df):
     assert summary.loc['loudness', 'null_mean'] == pytest.approx(0.50)
     assert summary.loc['loudness', 'null_sd'] == pytest.approx(0.01 * np.sqrt(2))
     assert summary.loc['loudness', ['null_min', 'null_max']].tolist() == pytest.approx([0.49, 0.51])
+    assert summary.loc['tempo', 'null_pooled'] == pytest.approx(0.555)
 
 
 def test_summarize_null_z(shuffles_df, observed_df):
+    # z uses pooled. Tempo: (0.555 - 0.5) / (0.00707 / sqrt(2)) = 11, far outside 3
     summary = summarize_null(shuffles_df, observed_df).set_index('feature')
     assert summary.loc['loudness', 'z'] == pytest.approx(0.0)
     assert summary.loc['tempo', 'z'] == pytest.approx(11.0)

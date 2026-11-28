@@ -29,7 +29,8 @@ def main() -> None:
         shuffled = grouped_shuffle(solo, group='uuid', col='popularity', rng=rng)
         for feat in AUDIO:
             table = score_groups(shuffled, feat, ['uuid', 'genre'])
-            shuffles.append({'shuffle': b, 'feature': feat, 'average': summarize(table)['average']})
+            metrics = summarize(table)
+            shuffles.append({'shuffle': b, 'feature': feat, 'average': metrics['average'], 'pooled': metrics['pooled']})
         print(f'Shuffle {b + 1} of {B} complete.')
 
     summary = summarize_null(pd.DataFrame(shuffles), obs)

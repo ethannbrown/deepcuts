@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.analysis.pairs import score_groups, score_pairs, summarize
+from src.analysis.scoring import score_groups, score_pairs, summarize
 
 COUNTS = ['correct', 'scored', 'ties']
 

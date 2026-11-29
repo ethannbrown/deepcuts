@@ -2,9 +2,9 @@ import numpy as np
 import pandas as pd
 
 from config import AUDIO, DATASET, RESULTS, SEED
-from src.analysis.pairs import score_groups, summarize
 from src.analysis.permute import grouped_shuffle, summarize_null
 from src.analysis.sample import solos
+from src.analysis.scoring import score_groups, summarize
 
 B = 20
 COLS = ['uuid', 'year', 'popularity', *AUDIO, 'genre', 'is_multi']

@@ -2,8 +2,8 @@ import pandas as pd
 
 from config import AUDIO, DATASET, RESULTS
 from src.analysis.flags import filler_flags
-from src.analysis.pairs import score_groups, summarize
 from src.analysis.sample import solos
+from src.analysis.scoring import score_groups, summarize
 
 COLS = ['uuid', 'title', 'year', 'popularity', *AUDIO, 'genre', 'is_multi', 'is_short', 'is_spoken']
 

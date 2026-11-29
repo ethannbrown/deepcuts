@@ -27,7 +27,7 @@ def summarize_null(shuffles: pd.DataFrame, observed: pd.DataFrame) -> pd.DataFra
         .reset_index()
     )
 
-    # We use pooled accuracy cause within-artist ties drag the average away from 50% 
+    # We use pooled accuracy cause within-artist ties drag the average away from 50%
     summary['z'] = (summary['null_pooled'] - 0.5) / (summary['null_pooled_sd'] / np.sqrt(b))
     summary['passed'] = summary['z'].abs() <= 3
     summary = summary.merge(

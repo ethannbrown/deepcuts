@@ -2,7 +2,7 @@
 
 **Can audio features predict which of an artist's songs will become hits?**
 
-Predicting hits across all music mostly measures how famous the artist is. Artists like Drake or Taylor Swift are almost **guaranteed** to chart. The goal of this project is a more focused analysis. Within an artist's own catalog, can audio predict which of their songs became a hit? "A hit" is defined relative to the performance of an individual artist. By only analyzing songs within discographies, the artist's fame, label, genre, and fan base are held fixed.
+In music, predicting how successful a song will be is largely a measure of how famous the artist is. Artists like Drake or Taylor Swift are almost **guaranteed** to chart whenever they drop. The goal of this project is a more focused analysis. Within an artist's own catalog, can audio predict which of their songs became a hit? Here a "hit" is defined relative to the performance of an individual artist. By only analyzing songs within discographies, the artist's fame, label, genre, and fanbase are held fixed.
 
 ## Status
 
@@ -14,7 +14,7 @@ WIP
 - **Model scoring:** how often does the audio feature model make a correct prediction?
 - **Equal-weighted average:** each artist gets one score, and the final metric is the average across all artists.
 - **Leakage prevention:** models are always scored on artists they haven't seen.
-- **Baseline:** a model predicting on fixed audio feature rules (e.g., louder song -> guess popular).
+- **Baseline:** a model predicting on fixed audio feature rules (e.g., louder song = popular).
 
 ## Data
 

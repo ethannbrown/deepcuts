@@ -1,5 +1,5 @@
 [project]
-name = "soundstages"
+name = "deepcuts"
 authors = [{ name = "Ethan Brown" }]
 description = "Can audio features predict which of an artist's songs will become hits?"
 license = "MIT"

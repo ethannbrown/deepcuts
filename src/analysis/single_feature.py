@@ -9,6 +9,7 @@ COLS = ['uuid', 'title', 'year', 'popularity', *AUDIO, 'genre', 'is_multi', 'is_
 
 
 def main() -> None:
+    # Load and validate dataset
     df = pd.read_parquet(DATASET, columns=COLS)
     solo = solos(df)
 
@@ -25,6 +26,7 @@ def main() -> None:
         'no_zero': solos(df[df['popularity'] > 0]),
     }
 
+    # Score-summary loop
     metrics = []
     for name, data in subsets.items():
         for feat in AUDIO:

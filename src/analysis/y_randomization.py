@@ -11,6 +11,7 @@ COLS = ['uuid', 'year', 'popularity', *AUDIO, 'genre', 'is_multi']
 
 
 def main() -> None:
+    # Load and validate dataset
     df = pd.read_parquet(DATASET, columns=COLS)
     solo = solos(df)
 
@@ -20,9 +21,11 @@ def main() -> None:
     if (solo.groupby('uuid', observed=True)['genre'].nunique() != 1).any():
         raise ValueError('Invalid dataset: must return one genre per artist.')
 
+    # Unfiltered results (incl. live tracks, spoken tracks, etc.)
     obs = pd.read_csv(RESULTS / 'single_feature.csv')
     obs = obs[obs['subset'] == 'all']
 
+    # Permute and score
     rng = np.random.default_rng(SEED)
     shuffles = []
     for b in range(B):
@@ -33,6 +36,7 @@ def main() -> None:
             shuffles.append({'shuffle': b, 'feature': feat, 'average': metrics['average'], 'pooled': metrics['pooled']})
         print(f'Shuffle {b + 1} of {B} complete.')
 
+    # Save tables for comparison
     summary = summarize_null(pd.DataFrame(shuffles), obs)
     summary.to_csv(RESULTS / 'permutations.csv', index=False)
     print(f'{summary["passed"].sum()} of {len(summary)} features pass.')

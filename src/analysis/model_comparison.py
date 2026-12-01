@@ -4,26 +4,18 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import GroupKFold
 from sklearn.preprocessing import StandardScaler
 
-from config import AUDIO, DATASET, RESULTS, SEED
+from config import AUDIO, DATASET, MAX_PAIRS, RESULTS, SEED
+from src.analysis.flags import filler_flags, live_dupes
 from src.analysis.sample import solos
 from src.analysis.scoring import compare, score_groups, summarize
 from src.analysis.training import training_pairs
 
-COLS = ['uuid', 'popularity', *AUDIO, 'genre', 'is_multi']
+COLS = ['uuid', 'title', 'popularity', *AUDIO, 'genre', 'is_multi', 'is_short', 'is_spoken']
 
 
-def main() -> None:
-    # Load and validate dataset
-    df = pd.read_parquet(DATASET, columns=COLS)
-    solo = solos(df)
-
-    if solo[COLS].isna().any().any():
-        raise ValueError('Invalid dataset: essential columns contain null values.')
-
-    if (solo.groupby('uuid', observed=True)['genre'].nunique() != 1).any():
-        raise ValueError('Invalid dataset: must return one genre per artist.')
-
-    # Initialize rng
+def cross_validate(solo: pd.DataFrame, max_pairs: int) -> tuple[list[dict], list[dict]]:
+    """Score the three models over 5 artist-grouped folds and return the metric and parameter rows."""
+    # Each run starts its own generator, so any run reproduces on its own
     rng = np.random.default_rng(SEED)
 
     # Train/test split with GroupKFold
@@ -44,7 +36,7 @@ def main() -> None:
         best = max(averages, key=lambda feat: abs(averages[feat] - 0.5))
 
         # Logistic regression
-        pairs = training_pairs(train, AUDIO, rng)
+        pairs = training_pairs(train, AUDIO, rng, max_pairs)
         model = LogisticRegression(fit_intercept=False).fit(pairs[AUDIO], pairs['target'])
         w = model.coef_[0]
 
@@ -78,9 +70,44 @@ def main() -> None:
     for a, b in [('unweighted', 'single'), ('logreg', 'unweighted'), ('logreg', 'single')]:
         metrics.append({'model': f'{a} - {b}', **compare(full, a, b)})
 
+    return metrics, params
+
+
+def main() -> None:
+    # Load and validate dataset
+    df = pd.read_parquet(DATASET, columns=COLS)
+    solo = solos(df)
+
+    if solo[COLS].isna().any().any():
+        raise ValueError('Invalid dataset: essential columns contain null values.')
+
+    if (solo.groupby('uuid', observed=True)['genre'].nunique() != 1).any():
+        raise ValueError('Invalid dataset: must return one genre per artist.')
+
+    # Each run: (sample, training cap); no_filler drops tracks first, then reapplies the floor
+    no_filler = solos(df[~filler_flags(df)['is_filler']])
+
+    # songs: no spoken, short, or live-duplicate tracks (decided by rule, not popularity)
+    solo_rows = df[~df['is_multi']]
+    not_songs = solo_rows['is_spoken'].astype(bool) | solo_rows['is_short'].astype(bool) | live_dupes(solo_rows)
+    songs = solos(solo_rows[~not_songs])
+    runs = {
+        'base': (solo, MAX_PAIRS),
+        'M=50': (solo, 50),
+        'M=200': (solo, 200),
+        'no_filler': (no_filler, MAX_PAIRS),
+        'songs': (songs, MAX_PAIRS),
+    }
+
+    metrics, params = [], []
+    for name, (data, max_pairs) in runs.items():
+        run_metrics, run_params = cross_validate(data, max_pairs)
+        metrics += [{'run': name, **row} for row in run_metrics]
+        params += [{'run': name, **row} for row in run_params]
+        print(f'Finished run {name} with {data["uuid"].nunique()} artists.')
+
     pd.DataFrame(metrics).to_csv(RESULTS / 'model_comparison.csv', index=False)
     pd.DataFrame(params).to_csv(RESULTS / 'model_params.csv', index=False)
-    print(f'Compared 3 models over {full["uuid"].nunique()} artists.')
 
 
 if __name__ == '__main__':

@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.analysis.scoring import score_groups, score_pairs, summarize
+from src.analysis.scoring import compare, score_groups, score_pairs, summarize
 
 COUNTS = ['correct', 'scored', 'ties']
 
@@ -114,3 +114,48 @@ def test_summarize_one_kept_artist(summary_df):
     assert result['kept'] == 1
     assert result['average'] == pytest.approx(0.75)
     assert np.isnan(result['ci_lower']) and np.isnan(result['ci_upper'])
+
+
+# compare()
+@pytest.fixture
+def models_df():
+    # Logreg beats single by 2, 2, 1, and 3 points across the four artists
+    return pd.DataFrame(
+        {
+            'uuid': ['A', 'B', 'C', 'D'] * 2,
+            'model': ['single'] * 4 + ['logreg'] * 4,
+            'correct': [60, 50, 70, 55, 62, 52, 71, 58],
+            'scored': [100] * 8,
+        }
+    )
+
+
+def test_compare_difference(models_df):
+    result = compare(models_df, 'logreg', 'single')
+    assert result['kept'] == 4
+    assert result['average'] == pytest.approx(0.02)
+
+
+def test_compare_ci(models_df):
+    # sd of (0.02, 0.02, 0.01, 0.03) is 0.00816, so the margin is 1.96 * 0.00816 / 2 = 0.0080
+    result = compare(models_df, 'logreg', 'single')
+    assert result['ci_lower'] == pytest.approx(0.0120, abs=1e-4)
+    assert result['ci_upper'] == pytest.approx(0.0280, abs=1e-4)
+
+
+def test_compare_order(models_df):
+    result = compare(models_df, 'single', 'logreg')
+    assert result['average'] == pytest.approx(-0.02)
+
+
+def test_compare_drops_unpaired(models_df):
+    # E has scored pairs under logreg only, so it can't be paired
+    extra = pd.DataFrame({'uuid': ['E', 'E'], 'model': ['single', 'logreg'], 'correct': [0, 9], 'scored': [0, 10]})
+    result = compare(pd.concat([models_df, extra]), 'logreg', 'single')
+    assert result['kept'] == 4
+    assert result['average'] == pytest.approx(0.02)
+
+
+def test_compare_duplicate_artist(models_df):
+    with pytest.raises(pd.errors.MergeError):
+        compare(pd.concat([models_df, models_df.head(1)]), 'logreg', 'single')

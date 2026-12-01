@@ -63,3 +63,19 @@ def summarize(table: pd.DataFrame) -> dict:
         'ci_lower': ci_lower,
         'ci_upper': ci_upper,
     }
+
+
+def compare(table: pd.DataFrame, a: str, b: str) -> dict:
+    """Mean and 95% CI of the per-artist accuracy difference between two models (a minus b)."""
+    kept = table[table['scored'] > 0]
+    acc = kept.assign(acc=kept['correct'] / kept['scored'])[['uuid', 'model', 'acc']]
+
+    paired = acc[acc['model'] == a].merge(
+        acc[acc['model'] == b], on='uuid', suffixes=('_a', '_b'), validate='one_to_one'
+    )
+    diff = paired['acc_a'] - paired['acc_b']
+
+    n, mean = len(diff), diff.mean()
+    moe = 1.96 * np.std(diff, ddof=1) / np.sqrt(n)
+
+    return {'kept': n, 'average': mean, 'ci_lower': mean - moe, 'ci_upper': mean + moe}

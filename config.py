@@ -31,8 +31,9 @@ LOG_A = RAW / 'logA.json'
 LOG_T = RAW / 'logT.json'
 LOG_F = RAW / 'logF.csv'
 
-# Ingestion constants
+# Constants
 MAX_RETRIES = 3
+MAX_PAIRS = 100
 LISTENER_FLOOR = 100
 
 # Analysis

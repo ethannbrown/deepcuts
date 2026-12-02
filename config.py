@@ -30,6 +30,7 @@ LOG_R = RAW / 'logR.csv'
 LOG_A = RAW / 'logA.json'
 LOG_T = RAW / 'logT.json'
 LOG_F = RAW / 'logF.csv'
+MUSICBRAINZ = RAW / 'musicbrainz.jsonl'
 
 # Constants
 MAX_RETRIES = 3

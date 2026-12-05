@@ -14,8 +14,7 @@ COLS = ['uuid', 'title', 'popularity', *AUDIO, 'genre', 'is_multi', 'is_short', 
 
 
 def cross_validate(solo: pd.DataFrame, max_pairs: int) -> tuple[list[dict], list[dict]]:
-    """Score the three models over 5 artist-grouped folds and return the metric and parameter rows."""
-    # Each run starts its own generator, so any run reproduces on its own
+    """Score the three models over 5 artist-grouped folds; return metric rows and parameter rows."""
     rng = np.random.default_rng(SEED)
 
     # Train/test split with GroupKFold
@@ -66,7 +65,7 @@ def cross_validate(solo: pd.DataFrame, max_pairs: int) -> tuple[list[dict], list
     full = pd.concat(tables, ignore_index=True)
     metrics = [{'model': m, **summarize(t)} for m, t in full.groupby('model')]
 
-    # Paired differences; logreg - single >= 1 to beat the baseline
+    # logreg - single >= 1 to beat the baseline
     for a, b in [('unweighted', 'single'), ('logreg', 'unweighted'), ('logreg', 'single')]:
         metrics.append({'model': f'{a} - {b}', **compare(full, a, b)})
 
@@ -84,10 +83,10 @@ def main() -> None:
     if (solo.groupby('uuid', observed=True)['genre'].nunique() != 1).any():
         raise ValueError('Invalid dataset: must return one genre per artist.')
 
-    # Each run: (sample, training cap); no_filler drops tracks first, then reapplies the floor
+    # Each run drops tracks first, then reapplies the minimum-tracks floor
     no_filler = solos(df[~filler_flags(df)['is_filler']])
 
-    # songs: no spoken, short, or live-duplicate tracks (decided by rule, not popularity)
+    # songs: no spoken, short, or live-duplicate tracks
     solo_rows = df[~df['is_multi']]
     not_songs = solo_rows['is_spoken'].astype(bool) | solo_rows['is_short'].astype(bool) | live_dupes(solo_rows)
     songs = solos(solo_rows[~not_songs])

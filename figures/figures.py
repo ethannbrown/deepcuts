@@ -239,7 +239,7 @@ def fig_artist(catalog: pd.DataFrame, name: str) -> plt.Figure:
     bar.set_xlim(0, 1)
     bar.axis('off')
     bar.set_title(
-        f'all {scored:,} scored pairs (dotted line = random guessing)',
+        f'all {scored:,} scored pairs (dotted line indicates popularity = 0)',
         fontsize=9,
         color=SOFT,
         fontweight='normal',

@@ -7,14 +7,18 @@ from sklearn.preprocessing import StandardScaler
 from config import AUDIO, DATASET, MAX_PAIRS, RESULTS, SEED
 from src.analysis.flags import filler_flags, live_dupes
 from src.analysis.sample import solos
-from src.analysis.scoring import compare, score_groups, summarize
+from src.analysis.scoring import by_artist, compare, score_groups, summarize
 from src.analysis.training import training_pairs
 
-COLS = ['uuid', 'title', 'popularity', *AUDIO, 'genre', 'is_multi', 'is_short', 'is_spoken']
+ARTIST = ['uuid', 'genre']
+COLS = ['uuid', 'title', 'year', 'popularity', *AUDIO, 'genre', 'is_multi', 'is_short', 'is_spoken']
 
 
-def cross_validate(solo: pd.DataFrame, max_pairs: int) -> tuple[list[dict], list[dict]]:
-    """Score the three models over 5 artist-grouped folds; return metric rows and parameter rows."""
+def cross_validate(solo: pd.DataFrame, max_pairs: int, group: list[str]) -> tuple[list[dict], list[dict]]:
+    """Score the three models over 5 artist-grouped folds; return metric rows and parameter rows.
+
+    Test pairs are formed within `group` (e.g., artist and release year), then summed per artist.
+    """
     rng = np.random.default_rng(SEED)
 
     # Train/test split with GroupKFold
@@ -59,7 +63,7 @@ def cross_validate(solo: pd.DataFrame, max_pairs: int) -> tuple[list[dict], list
         test['logreg'] = X @ w
 
         for col in ['single', 'unweighted', 'logreg']:
-            table = score_groups(test, col, ['uuid', 'genre'])
+            table = by_artist(score_groups(test, col, group))
             tables.append(table.assign(fold=fold + 1, model=col))
 
     full = pd.concat(tables, ignore_index=True)
@@ -91,16 +95,17 @@ def main() -> None:
     not_songs = solo_rows['is_spoken'].astype(bool) | solo_rows['is_short'].astype(bool) | live_dupes(solo_rows)
     songs = solos(solo_rows[~not_songs])
     runs = {
-        'base': (solo, MAX_PAIRS),
-        'M=50': (solo, 50),
-        'M=200': (solo, 200),
-        'no_filler': (no_filler, MAX_PAIRS),
-        'songs': (songs, MAX_PAIRS),
+        'base': (solo, MAX_PAIRS, ARTIST),
+        'M=50': (solo, 50, ARTIST),
+        'M=200': (solo, 200, ARTIST),
+        'no_filler': (no_filler, MAX_PAIRS, ARTIST),
+        'songs': (songs, MAX_PAIRS, ARTIST),
+        'same_year': (songs, MAX_PAIRS, [*ARTIST, 'year']),
     }
 
     metrics, params = [], []
-    for name, (data, max_pairs) in runs.items():
-        run_metrics, run_params = cross_validate(data, max_pairs)
+    for name, (data, max_pairs, group) in runs.items():
+        run_metrics, run_params = cross_validate(data, max_pairs, group)
         metrics += [{'run': name, **row} for row in run_metrics]
         params += [{'run': name, **row} for row in run_params]
         print(f'Finished run {name} with {data["uuid"].nunique()} artists.')

@@ -19,7 +19,7 @@ def main() -> None:
     if (solo.groupby('uuid', observed=True)['genre'].nunique() != 1).any():
         raise ValueError('Invalid dataset: must return one genre per artist.')
 
-    # songs: no spoken, short, or live-duplicate tracks (decided by rule, not popularity)
+    # songs: no spoken, short (skit, interlude, etc), or live-duplicate tracks
     solo_rows = df[~df['is_multi']]
     not_songs = solo_rows['is_spoken'].astype(bool) | solo_rows['is_short'].astype(bool) | live_dupes(solo_rows)
 
@@ -34,7 +34,8 @@ def main() -> None:
     # Score-summary loop
     metrics = []
     for name, data in subsets.items():
-        for feat in AUDIO:
+        # year is the year-only model: newer song wins
+        for feat in [*AUDIO, 'year']:
             table = score_groups(data, feat, ['uuid', 'genre'])
             metrics.append({'subset': name, 'feature': feat, **summarize(table)})
         print(f'Scored subset {name} with {len(data)} tracks.')

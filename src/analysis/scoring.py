@@ -79,3 +79,8 @@ def compare(table: pd.DataFrame, a: str, b: str) -> dict:
     moe = 1.96 * np.std(diff, ddof=1) / np.sqrt(n)
 
     return {'kept': n, 'average': mean, 'ci_lower': mean - moe, 'ci_upper': mean + moe}
+
+
+def by_artist(table: pd.DataFrame) -> pd.DataFrame:
+    """Sum pair counts over each artist's groups (e.g., release years), so every artist is one row."""
+    return table.groupby(['uuid', 'genre'], observed=True, as_index=False)[['correct', 'scored', 'ties']].sum()

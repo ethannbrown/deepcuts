@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.analysis.scoring import compare, score_groups, score_pairs, summarize
+from src.analysis.scoring import by_artist, compare, score_groups, score_pairs, summarize
 
 COUNTS = ['correct', 'scored', 'ties']
 
@@ -159,3 +159,28 @@ def test_compare_drops_unpaired(models_df):
 def test_compare_duplicate_artist(models_df):
     with pytest.raises(pd.errors.MergeError):
         compare(pd.concat([models_df, models_df.head(1)]), 'logreg', 'single')
+
+
+# by_artist()
+def test_by_artist_sums_years():
+    table = pd.DataFrame(
+        {
+            'uuid': ['A', 'A', 'B'],
+            'genre': ['pop', 'pop', 'rock'],
+            'year': [2013, 2021, 1982],
+            'correct': [1, 2, 0],
+            'scored': [1, 3, 1],
+            'ties': [0, 1, 2],
+        }
+    )
+    result = by_artist(table).set_index('uuid')
+    assert result.loc['A', COUNTS].tolist() == [3, 4, 1]
+    assert result.loc['B', COUNTS].tolist() == [0, 1, 2]
+    assert 'year' not in result.columns
+
+
+def test_by_artist_one_row_unchanged():
+    table = pd.DataFrame(
+        {'uuid': ['A', 'B'], 'genre': ['pop', 'rock'], 'correct': [1, 0], 'scored': [2, 1], 'ties': [0, 3]}
+    )
+    pd.testing.assert_frame_equal(by_artist(table), table)

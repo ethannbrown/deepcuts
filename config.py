@@ -39,6 +39,7 @@ LISTENER_FLOOR = 100
 
 # Analysis
 RESULTS = DATA / 'results'
+FIGURES = BASE / 'figures'
 AUDIO = [
     'acousticness',
     'danceability',

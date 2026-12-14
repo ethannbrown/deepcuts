@@ -5,8 +5,8 @@ from sklearn.model_selection import GroupKFold
 from sklearn.preprocessing import StandardScaler
 
 from config import AUDIO, DATASET, MAX_PAIRS, RESULTS, SEED
-from src.analysis.flags import filler_flags, live_dupes
-from src.analysis.sample import solos
+from src.analysis.flags import filler_flags
+from src.analysis.sample import solos, songs
 from src.analysis.scoring import by_artist, compare, score_groups, summarize
 from src.analysis.training import training_pairs
 
@@ -91,16 +91,14 @@ def main() -> None:
     no_filler = solos(df[~filler_flags(df)['is_filler']])
 
     # songs: no spoken, short, or live-duplicate tracks
-    solo_rows = df[~df['is_multi']]
-    not_songs = solo_rows['is_spoken'].astype(bool) | solo_rows['is_short'].astype(bool) | live_dupes(solo_rows)
-    songs = solos(solo_rows[~not_songs])
+    songs_df = songs(df)
     runs = {
         'base': (solo, MAX_PAIRS, ARTIST),
         'M=50': (solo, 50, ARTIST),
         'M=200': (solo, 200, ARTIST),
         'no_filler': (no_filler, MAX_PAIRS, ARTIST),
-        'songs': (songs, MAX_PAIRS, ARTIST),
-        'same_year': (songs, MAX_PAIRS, [*ARTIST, 'year']),
+        'songs': (songs_df, MAX_PAIRS, ARTIST),
+        'same_year': (songs_df, MAX_PAIRS, [*ARTIST, 'year']),
     }
 
     metrics, params = [], []

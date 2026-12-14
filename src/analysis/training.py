@@ -7,7 +7,7 @@ from config import MAX_PAIRS
 def sample_pairs(
     songs: pd.DataFrame, feats: list[str], rng: np.random.Generator, max_pairs: int = MAX_PAIRS
 ) -> pd.DataFrame:
-    """Build a dataframe of randomly sampled song pairs from an artist (max. 100)."""
+    """Build a dataframe of randomly sampled song pairs from one artist (at most max_pairs)."""
     pops = songs['popularity'].to_numpy(dtype=float)
     i, j = np.triu_indices(len(songs), k=1)
 
@@ -18,7 +18,7 @@ def sample_pairs(
     sample = rng.choice(n, size=min(n, max_pairs), replace=False)
     i, j = i[sample], j[sample]
 
-    X = songs[feats].to_numpy()
+    X = songs[feats].to_numpy(dtype=float)
     delta = X[i] - X[j]
     y = pops[i] > pops[j]
 

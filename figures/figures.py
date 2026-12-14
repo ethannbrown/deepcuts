@@ -4,8 +4,7 @@ import numpy as np
 import pandas as pd
 
 from config import ARTISTS, AUDIO, DATASET, FIGURES, IDS, RESULTS
-from src.analysis.flags import live_dupes
-from src.analysis.sample import solos
+from src.analysis.sample import songs
 from src.analysis.scoring import score_pairs
 
 ARTIST = 'Drake'
@@ -184,7 +183,8 @@ def fig_genres(by_genre: pd.DataFrame, order: list[str]) -> plt.Figure:
 
 
 def fig_artist(catalog: pd.DataFrame, name: str) -> plt.Figure:
-    """Scatter plot of one artist's catalog, plotting loudness against popularity with one pair drawn and a tally of every pair.
+    """Scatter plot of one artist's catalog, plotting loudness against popularity with one pair drawn and a tally
+    of every pair.
 
     The pair is built from the most popular song and the song at the middle of the popularity ranking.
     """
@@ -239,7 +239,11 @@ def fig_artist(catalog: pd.DataFrame, name: str) -> plt.Figure:
     bar.set_xlim(0, 1)
     bar.axis('off')
     bar.set_title(
-        f'all {scored:,} scored pairs (dotted line = random guessing)', fontsize=9, color=SOFT, fontweight='normal', pad=3
+        f'all {scored:,} scored pairs (dotted line = random guessing)',
+        fontsize=9,
+        color=SOFT,
+        fontweight='normal',
+        pad=3,
     )
     fig.tight_layout()
     return fig
@@ -254,13 +258,11 @@ def main() -> None:
     # songs sample for the example artist: no spoken, short, or live-duplicate tracks
     cols = ['uuid', 'title', 'popularity', 'loudness', 'liveness', 'is_multi', 'is_short', 'is_spoken']
     df = pd.read_parquet(DATASET, columns=cols)
-    solo_rows = df[~df['is_multi']]
-    not_songs = solo_rows['is_spoken'].astype(bool) | solo_rows['is_short'].astype(bool) | live_dupes(solo_rows)
-    songs = solos(solo_rows[~not_songs])
+    songs_df = songs(df)
 
     # The example artist's catalog and own loudness accuracy for the caption
     names = pd.read_parquet(IDS).merge(pd.read_parquet(ARTISTS), on='id').set_index('name')['uuid']
-    catalog = songs[songs['uuid'].astype(str) == names[ARTIST]]
+    catalog = songs_df[songs_df['uuid'].astype(str) == names[ARTIST]]
     correct, scored, _ = score_pairs(catalog['loudness'], catalog['popularity'])
     average = single[(single['subset'] == 'songs') & (single['feature'] == 'loudness')]['average'].iloc[0]
     n = len(catalog)

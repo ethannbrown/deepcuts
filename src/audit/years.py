@@ -6,8 +6,7 @@ import pandas as pd
 import requests
 
 from config import DATASET, MUSICBRAINZ, RESULTS, SEED
-from src.analysis.flags import live_dupes
-from src.analysis.sample import solos
+from src.analysis.sample import songs
 
 N_ARTISTS = 2000
 URL = 'https://musicbrainz.org/ws/2/isrc/{}'
@@ -66,8 +65,16 @@ def summarize_years(tracks: pd.DataFrame) -> pd.DataFrame:
     diff = both['top'] - both['other'] if len(both) else pd.Series(dtype=float)
     n, mean = len(diff), diff.mean()
     moe = 1.96 * np.std(diff, ddof=1) / np.sqrt(n) if n > 1 else np.nan
-    rows.append({'group': 'top - other', 'measure': 'misdated', 'n': n, 'share': mean,
-                 'ci_lower': mean - moe, 'ci_upper': mean + moe})
+    rows.append(
+        {
+            'group': 'top - other',
+            'measure': 'misdated',
+            'n': n,
+            'share': mean,
+            'ci_lower': mean - moe,
+            'ci_upper': mean + moe,
+        }
+    )
     return pd.DataFrame(rows)
 
 
@@ -92,11 +99,9 @@ def main() -> None:
     df = pd.read_parquet(DATASET, columns=cols)
 
     # songs sample: no spoken, short, or live-duplicate tracks, floor reapplied
-    solo_rows = df[~df['is_multi']]
-    not_songs = solo_rows['is_spoken'].astype(bool) | solo_rows['is_short'].astype(bool) | live_dupes(solo_rows)
-    songs = solos(solo_rows[~not_songs])
+    songs_df = songs(df)
 
-    tracks = pick_tracks(songs, N_ARTISTS, np.random.default_rng(SEED))
+    tracks = pick_tracks(songs_df, N_ARTISTS, np.random.default_rng(SEED))
 
     # Some ISRCs are stored in lowercase; the code itself is case-insensitive
     tracks['isrc'] = tracks['isrc'].str.upper()

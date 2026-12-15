@@ -66,7 +66,7 @@ Loudness, valence, danceability, and energy exhibit a positive correlation with 
 
 ![Single features](figures/features.png)
 
-*For every pair of songs by the same artist, we check whether the more popular song had more or less of each feature. Loudness at 52.5% means the more popular song was the louder one in 52.5% of pairs. More means a higher value: louder, faster, more danceable. Red leans more, blue leans less, and gray includes 50%. Release year is gray because it isn't audio and is shown for reference.*
+*For every pair of songs by the same artist, we check whether the more popular song had more or less of each feature. Loudness at 52.5% means the more popular song was the louder one in 52.5% of pairs. Gray features have a confidence interval which includes 50%. Release year is gray because it isn't audio and is shown for reference.*
 
 ### By genre
 

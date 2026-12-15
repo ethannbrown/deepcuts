@@ -1,4 +1,5 @@
 # deepcuts
+[![CI](https://github.com/ethannbrown/deepcuts/actions/workflows/ci.yaml/badge.svg)](https://github.com/ethannbrown/deepcuts/actions/workflows/ci.yaml)
 
 **Can audio features predict which of an artist's songs will become hits?**
 

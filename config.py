@@ -30,14 +30,27 @@ LOG_R = RAW / 'logR.csv'
 LOG_A = RAW / 'logA.json'
 LOG_T = RAW / 'logT.json'
 LOG_F = RAW / 'logF.csv'
+MUSICBRAINZ = RAW / 'musicbrainz.jsonl'
 
-# Ingestion constants
+# Constants
 MAX_RETRIES = 3
+MAX_PAIRS = 100
 LISTENER_FLOOR = 100
 
-# Modeling
-MODEL_TABLE = INPUTS / 'model_table.parquet'
-PREDICTIONS = DATA / 'predictions'
+# Analysis
 RESULTS = DATA / 'results'
-FIGURES = BASE / 'docs' / 'figures'
-N_FOLDS = 5
+FIGURES = BASE / 'figures'
+AUDIO = [
+    'acousticness',
+    'danceability',
+    'energy',
+    'instrumentalness',
+    'liveness',
+    'loudness',
+    'mode',
+    'speechiness',
+    'tempo',
+    'valence',
+]
+MIN_TRACKS = 2
+LIVE_THRESHOLD = 0.8

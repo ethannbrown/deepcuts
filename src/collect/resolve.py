@@ -1,11 +1,8 @@
-import sys
-
 import pandas as pd
 import requests
 
-sys.path.append('.')  # Run from project root
 from config import NOMINEES, RESOLVED
-from genres import SUBS
+from src.collect.genres import SUBS
 
 headers = {
     'User-Agent': (

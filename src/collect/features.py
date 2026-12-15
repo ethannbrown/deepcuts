@@ -7,9 +7,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import pandas as pd
 
-sys.path.append('.')  # Run from project root
-from api import get
 from config import FEATURES, LOG_F, TRACKS_CLEAN
+from src.collect.api import get
 
 WORKERS = int(sys.argv[1]) if len(sys.argv) > 1 else 8
 BATCH = 40

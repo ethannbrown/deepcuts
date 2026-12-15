@@ -1,13 +1,11 @@
 import json
-import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import pandas as pd
 
-sys.path.append('.')  # Run from project root
-from api import get
 from config import ALBUMS, IDS, LOG_A
+from src.collect.api import get
 
 done = set()
 try:

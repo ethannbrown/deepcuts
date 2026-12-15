@@ -3,8 +3,8 @@ import time
 import pytest
 import requests
 
-import text
 from fake_api import FakeAPI
+from src.prepare import text
 
 
 # Track and album rules both live in text.py

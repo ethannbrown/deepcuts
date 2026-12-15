@@ -24,7 +24,7 @@ v2.0 complete (December 2026). Currently working on v2.1: within-album analysis.
 
 20,680 artists were collected from *Every Noise at Once* based on a list of 205 affiliated subgenres. 19,610 artists met a threshold of >= 100 monthly listeners.
 19,206 artists remained after cleaning. Their entire discographies were collected via *ReccoBeats API* for a final dataset of 2,635,971 tracks and audio features.
-Popularity is based on Spotify's 0–100 score, collected once in November 2026. The table below summarizes the collection process, broken down by genre:
+Popularity is based on Spotify's 0–100 score, collected once in November 2026. The table below summarizes the collection process:
 
 <details>
 <summary>Breakdown by genre</summary>
@@ -99,7 +99,7 @@ For year-grouped pairs, the logistic model's advantage over loudness alone shrin
 
 ## Limitations
 
-- **Point-in-time snapshot:** popularity is a dynamic variable, while the dataset reflects one state from November 2026.
+- **Point-in-time snapshot:** popularity is a dynamic variable, while the dataset reflects one state from Nov 2026.
 - **Release years:** cross-checking a 2,000-artist sample against *MusicBrainz* revealed that 22.7% of top songs and 14.9% of other songs were dated differently from their original release (likely due to remasters and reissues).
 - **Unheard records:** 15.7% of songs are listed on albums where every song is at popularity 0. After setting a popularity floor of 1, loudness still reaches a single-feature accuracy of 52.3% (52.1–52.5%).
 - **Compressed feature scope:** songs are represented by 10 Spotify-style audio features from *ReccoBeats*; this leaves out finer music details (e.g., songwriting, lyricism) and external factors (e.g., marketing, playlisting). Singles in particular tend to be mastered louder and promoted harder, so promotion alone could produce part of the loudness signal.

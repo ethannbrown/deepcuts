@@ -20,7 +20,7 @@ HALO = [pe.withStroke(linewidth=3, foreground='white')]  # for label readability
 
 MODELS = [
     ('logreg', 'logistic model', '10 features w/ learned weights', ACCENT),
-    ('unweighted', 'equal-weight sum', '10 features w/o learned weights', NEUTRAL),
+    ('unweighted', 'unit-weighted model', '10 features w/ equal weights', NEUTRAL),
     ('single', '{best} alone', 'best single feature', NEUTRAL),
 ]
 
@@ -139,8 +139,8 @@ def fig_features(single: pd.DataFrame) -> plt.Figure:
             color=SOFT,
         )
     ax.axvline(50, color=NEUTRAL, lw=1)
-    ax.text(46.75, y.max() + 0.55, '< less of it wins', color=LESS, fontsize=10)
-    ax.text(53.35, y.max() + 0.55, 'more of it wins >', color=MORE, fontsize=10, ha='right')
+    ax.text(46.75, y.max() + 0.55, '<', color=LESS, fontsize=10)
+    ax.text(53.35, y.max() + 0.55, '>', color=MORE, fontsize=10, ha='right')
     ax.set_yticks([])
     ax.set_xlim(46.6, 53.4)
     ax.set_ylim(-0.4, y.max() + 0.85)
@@ -231,20 +231,14 @@ def fig_artist(catalog: pd.DataFrame, name: str) -> plt.Figure:
     ax.set_title(f"{name}'s catalog", pad=10)
 
     # Every scored pair, split by which song won, against a coin flip
-    bar.barh(0, share, color=MORE, alpha=0.85)
-    bar.barh(0, 1 - share, left=share, color=LESS, alpha=0.85)
+    # Quieter wins on the left and louder wins on the right, under the matching axis ends
+    bar.barh(0, 1 - share, color=LESS, alpha=0.85)
+    bar.barh(0, share, left=1 - share, color=MORE, alpha=0.85)
     bar.axvline(0.5, color='white', lw=1.5, ls=(0, (2, 2)))
-    bar.text(0.01, 0, f'louder won {share:.1%}', va='center', color='white', fontsize=10)
-    bar.text(0.99, 0, f'quieter won {1 - share:.1%}', va='center', ha='right', color='white', fontsize=10)
+    bar.text(0.01, 0, f'{1 - share:.1%}', va='center', color='white', fontsize=10)
+    bar.text(0.99, 0, f'{share:.1%}', va='center', ha='right', color='white', fontsize=10)
     bar.set_xlim(0, 1)
     bar.axis('off')
-    bar.set_title(
-        f'all {scored:,} scored pairs (dotted line indicates popularity = 0)',
-        fontsize=9,
-        color=SOFT,
-        fontweight='normal',
-        pad=3,
-    )
     fig.tight_layout()
     return fig
 

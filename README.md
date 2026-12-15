@@ -90,7 +90,7 @@ Experimenting with the data and models to remove confounders and verify the pred
 |---|---|---|
 | Randomized popularity | Could the method find a pattern when the target is shuffled? | **No**. Features lose their signal, which shows it doesn't come from the method itself. |
 | Year-grouped comparisons | Is the model predicting year rather than popularity? | **No**. Accuracy holds at 53.7% (53.5–53.9%). |
-| Year as a feature | Can you predict popularity through release year alone? | **No**. Release year alone scores 49.2% (48.9–49.6%). |
+| Year as a feature | Can you predict popularity through release year alone? | **Barely**. Release year alone scores 49.2% (48.9–49.6%), meaning older songs win slightly more. |
 | Non-standard tracks | Are remixes, live versions, skits, and other "filler" tracks skewing the result? | **No**. Small change in accuracy at 53.4% (53.3–53.6%) after removal. |
 | Duplicate tracks | Is the model scoring copies of the same track? | **No**. Duplicates represent <0.2% of all scored pairs. |
 | Training sample size | Do the results break if we change the cap on training samples? | **No**. Performance stays consistent across 50, 100, and 200 pairs per artist. |

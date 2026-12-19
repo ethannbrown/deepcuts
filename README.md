@@ -140,4 +140,5 @@ For tests: `uv sync --extra collection`, then `uv run pytest`. For linting: `uv 
 ## Next steps
 
 - **Within-album analysis:** songs from the same album share a release year and a promotion cycle. With tweaks to the collection process (artist-centric to album-centric), this version of the project could remove those two confounders.
-- **Genre-specific analysis:** song pairs stay within an artist, but the model learns a separate rule for each genre. Signals of popularity may differ between genres; this version of the project would test that.
+- **Model complexity**: implementing a gradient boosted ranker to compare with logistic regression. For the purpose of assessing nonlinear relationships, feature interactions, and ranking performance.
+- **Genre-specific analysis:** hierarchical modeling. Song pairs stay within an artist, but the model learns a separate rule for each genre. Signals of popularity may differ between genres; this version of the project would test that.

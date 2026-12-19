@@ -135,10 +135,11 @@ uv run python -m reference save
 uv run python -m reference check
 ```
 
-For tests: `uv sync --extra collection`, then `uv run pytest`. For linting: `uv run ruff check .` and `uv run ruff format --check .` CI is set up and runs all three on every push.
+For tests: `uv sync --extra collection`, then `uv run pytest`. For linting: `uv run ruff check .` and `uv run ruff format --check .`<br>CI is set up and runs all three on every push.
 
 ## Next steps
 
-- **Within-album analysis:** songs from the same album share a release year and a promotion cycle. With tweaks to the collection process (artist-centric to album-centric), this version of the project could remove those two confounders.
-- **Model complexity**: implementing a gradient boosted ranker to compare with logistic regression. For the purpose of assessing nonlinear relationships, feature interactions, and ranking performance.
-- **Genre-specific analysis:** hierarchical modeling. Song pairs stay within an artist, but the model learns a separate rule for each genre. Signals of popularity may differ between genres; this version of the project would test that.
+- **Collection and storage**: rebuilding the collection pipeline to run in the cloud via AWS (EC2, S3), with every raw output saved.
+- **Within-album analysis:** songs from the same album share a release year and a promotion cycle. With a different approach to data modeling and collection (artist-centric to album-centric), this version of the project could remove release year as a confounder and reduce the effect of promotion.
+- **Genre-specific analysis:** hierarchical modeling. Song pairs stay within an album, and the model learns how much each genre's rule differs from the overall one.
+- **Model complexity**: implementing a gradient boosted ranker to compare with logistic regression, for the purpose of assessing nonlinear relationships, feature interactions, and ranking performance.
